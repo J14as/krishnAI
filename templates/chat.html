@@ -1,90 +1,149 @@
 {% extends "base.html" %}
 {% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='chat.css') }}">
 
-<div class="chat-page">
-    <div class="chat-page-title">✦ Sacred Dialogue</div>
+<div class="chat-shell-cosmic">
+    <div class="chat-app" id="chat-app"
+        data-conv-id="{{ selected_conv or '' }}"
+        data-avatar="{{ url_for('static', filename='images/logo.jpeg') }}">
 
-    <div class="chat-layout">
+        <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
 
         <!-- ── LEFT SIDEBAR: Conversations ── -->
-        <aside class="conv-sidebar">
-            <div class="conv-sidebar-header">
-                <span class="conv-sidebar-label">Conversations</span>
+        <aside class="chat-sidebar" aria-label="Conversations">
+            <div class="sidebar-top">
+                <div class="sidebar-top-row">
+                    <span class="sidebar-label">Conversations</span>
+                    <button type="button" class="sidebar-close-btn" id="sidebar-close" aria-label="Close sidebar">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <button type="button" class="new-chat-btn" id="new-chat-btn">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                        <line x1="12" y1="5" x2="12" y2="19"></line>
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                    </svg>
+                    New Chat
+                </button>
             </div>
 
-            <nav class="conv-list">
+            <nav class="conv-list" id="conv-list">
                 {% for conv in conversations %}
-                <div class="conv-item {% if conv.id == selected_conv %}active{% endif %}">
-                    <a href="{{ url_for('chat') }}?conv_id={{ conv.id }}" class="conv-title">
-                        🗨 {{ conv.title }}
-                    </a>
-                    <form method="post" action="{{ url_for('delete_conversation', conv_id=conv.id) }}"
-                        onsubmit="return confirm('Delete this conversation?');" class="conv-delete-form">
-                        <button type="submit" class="conv-delete-btn" title="Delete">✕</button>
-                    </form>
+                <div class="conv-row {% if conv.id == selected_conv %}active{% endif %}" data-conv-id="{{ conv.id }}">
+                    <button type="button" class="conv-link">
+                        <span class="conv-title-text">{{ conv.title }}</span>
+                    </button>
+                    <button type="button" class="conv-del-btn" title="Delete conversation" aria-label="Delete conversation">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
                 </div>
                 {% else %}
                 <p class="conv-empty">No conversations yet.</p>
                 {% endfor %}
             </nav>
-
-            <form method="post" action="{{ url_for('new_conversation') }}" class="new-conv-form">
-                <input name="title" placeholder="Chat name…" />
-                <button type="submit" class="btn btn-ghost new-conv-btn">+ New</button>
-            </form>
         </aside>
 
-        <!-- ── RIGHT: Chat Area ── -->
-        <div class="chat-wrapper">
-            <header class="chat-header">
-                <div>
-                    <h2>Chat with Krishna</h2>
-                    <p class="muted">Ask gently — receive calm, scripture-rooted guidance.</p>
+        <!-- ── RIGHT: Chat Pane ── -->
+        <section class="chat-main" aria-label="Chat dialogue">
+            <header class="chat-topbar">
+                <div class="chat-topbar-left">
+                    <button type="button" class="sidebar-toggle-btn" id="sidebar-toggle" aria-label="Open conversations">
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                            <line x1="3" y1="6" x2="21" y2="6"></line>
+                            <line x1="3" y1="12" x2="15" y2="12"></line>
+                            <line x1="3" y1="18" x2="21" y2="18"></line>
+                        </svg>
+                    </button>
+                    <div class="chat-heading">
+                        <h1 id="chat-title">{{ selected_conv_title or 'Chat with Krishna' }}</h1>
+                        <div class="chat-status">
+                            <span class="status-dot"></span>
+                            <span>Calm, scripture-rooted guidance</span>
+                        </div>
+                    </div>
                 </div>
-                <div class="chat-actions">
-                    <a href="/daily-shloka" class="btn btn-ghost">📿 Daily Shloka</a>
+
+                <div class="chat-topbar-actions">
+                    <a href="/daily-shloka" class="chat-shloka-link">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                        </svg>
+                        <span class="btn-text">Daily Shloka</span>
+                    </a>
                 </div>
             </header>
 
-            <div class="chat-window" id="chat-window">
-                <div class="messages">
+            <div class="chat-scroll" id="chat-scroll">
+                <div class="chat-thread" id="chat-thread">
                     {% for c in chats %}
-                    <div class="message user">
-                        <div class="bubble">
-                            <div class="meta">You</div>
-                            <div class="text">{{ c.user_message }}</div>
-                        </div>
+                    <div class="msg msg-user">
+                        <div class="msg-bubble">{{ c.user_message }}</div>
                     </div>
-                    <div class="message krishna">
-                        <div class="bubble">
-                            <div class="meta">🦚 Krishna</div>
-                            <div class="text">{{ c.ai_response }}</div>
+                    <div class="msg msg-krishna">
+                        <div class="msg-krishna-row">
+                            <img src="{{ url_for('static', filename='images/logo.jpeg') }}" alt="Krishna" class="msg-avatar">
+                            <div class="msg-krishna-body">
+                                <div class="msg-author">🦚 Krishna</div>
+                                <div class="msg-content" data-raw="{{ c.ai_response | e }}">{{ c.ai_response }}</div>
+                                <div class="msg-tools"></div>
+                            </div>
                         </div>
                     </div>
                     {% else %}
-                    <p class="muted" style="text-align:center;padding:40px 0;">
-                        🌸 No messages yet — start by asking a question below.
-                    </p>
+                    <div class="chat-welcome" id="chat-welcome">
+                        <img src="{{ url_for('static', filename='images/logo.jpeg') }}" alt="KrishnAI" class="welcome-avatar">
+                        <h2>What is weighing on your mind?</h2>
+                        <p>Ask gently — receive calm, scripture-rooted guidance inspired by the Bhagavad Gita.</p>
+                        <div class="starter-grid">
+                            <button type="button" class="starter-btn" data-prompt="I feel overwhelmed by my upcoming exams. How do I stay calm?">
+                                I feel overwhelmed by my upcoming exams. How do I stay calm?
+                            </button>
+                            <button type="button" class="starter-btn" data-prompt="How do I stop comparing myself to others?">
+                                How do I stop comparing myself to others?
+                            </button>
+                            <button type="button" class="starter-btn" data-prompt="I have no motivation to study today. What should I do?">
+                                I have no motivation to study today. What should I do?
+                            </button>
+                            <button type="button" class="starter-btn" data-prompt="How do I make peace with a mistake I keep replaying?">
+                                How do I make peace with a mistake I keep replaying?
+                            </button>
+                        </div>
+                    </div>
                     {% endfor %}
                 </div>
             </div>
 
-            <form method="post" class="chat-input" onsubmit="setTimeout(() => scrollChatToBottom(), 120);">
-                <textarea name="message" placeholder="Ask Krishna about stress, fear, or confusion…"
-                    required></textarea>
-                <button type="submit" class="btn btn-primary">Send ✦</button>
-            </form>
-        </div>
+            <div class="chat-composer-wrap">
+                <form method="post" class="chat-composer" id="chat-form">
+                    <textarea id="chat-input" name="message" rows="1" placeholder="Ask Krishna about stress, fear, or confusion…" required></textarea>
+                    <button type="submit" class="composer-send-btn" id="send-btn" aria-label="Send message" disabled>
+                        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
+                    </button>
+                    <button type="button" class="composer-stop-btn" id="stop-btn" aria-label="Stop response">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                            <rect x="6" y="6" width="12" height="12" rx="2"></rect>
+                        </svg>
+                    </button>
+                </form>
+                <div class="composer-hint">
+                    <span>Enter to send &middot; Shift + Enter for new line</span>
+                    <span>Ctrl + K for new chat</span>
+                </div>
+            </div>
+        </section>
 
     </div>
 </div>
 
-<script>
-    function scrollChatToBottom() {
-        const w = document.getElementById('chat-window');
-        if (w) w.scrollTop = w.scrollHeight;
-    }
-    scrollChatToBottom();
-</script>
-
+<script src="{{ url_for('static', filename='chat.js') }}" defer></script>
 {% endblock %}

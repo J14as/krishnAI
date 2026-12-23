@@ -6,6 +6,7 @@ from dotenv import load_dotenv
 from flask import Flask, Response, jsonify, render_template, redirect, stream_with_context, url_for, request
 from flask_login import LoginManager, login_user, logout_user, login_required
 from flask_login import current_user
+from werkzeug.middleware.proxy_fix import ProxyFix
 from services.groq_service import get_krishna_response, stream_krishna_response
 from services.shloka_service import get_daily_shloka
 from models.chat import Chat
@@ -17,12 +18,14 @@ load_dotenv()
 
 
 app = Flask(__name__)
+app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY", "krishnai_dev_secret")
 
-# Use PostgreSQL on production (Render sets DATABASE_URL automatically)
-# Falls back to SQLite for local development
-database_url = os.environ.get("DATABASE_URL", "sqlite:///database.db")
-# Render gives postgres:// URLs but SQLAlchemy needs postgresql://
+# Use PostgreSQL on production (set DATABASE_URL in Vercel / Render)
+# On Vercel serverless, root filesystem is read-only, so fall back to /tmp SQLite
+default_sqlite = "sqlite:////tmp/database.db" if os.environ.get("VERCEL") else "sqlite:///database.db"
+database_url = os.environ.get("DATABASE_URL") or default_sqlite
+# Some providers give postgres:// URLs but SQLAlchemy needs postgresql://
 if database_url.startswith("postgres://"):
     database_url = database_url.replace("postgres://", "postgresql://", 1)
 app.config["SQLALCHEMY_DATABASE_URI"] = database_url

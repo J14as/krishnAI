@@ -1,5 +1,14 @@
 # 🦚 KrishnAI  
-### Ancient Wisdom. Modern Guidance.
+### Rails 8 migration
+
+The active application uses Rails 8.1, Ruby 3.4, PostgreSQL, GoodJob, Turbo, Stimulus and a Node 24 AI SDK adapter. The original Flask sources and academic project notes below are retained for reference and rollback, not used in the container.
+
+1. Install the locked Ruby and npm dependencies and compile assets with `npm run build`. For an isolated Linux preview, `bash bin/preview` expects PostgreSQL utilities on PATH and creates a socket-only cluster under tmp. Verify with `bin/rails test`.
+2. For production, build the Dockerfile and configure the HTTPS `APP_ORIGIN` (no trailing slash), `SECRET_KEY_BASE`, PostgreSQL `DATABASE_URL`, and provider access in the hosting environment. Google sign-in uses `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `/auth/google/callback`. Gateway models use runtime authentication; Groq uses `GROQ_API_KEY` and optionally `GROQ_MODEL`.
+3. Prepare a fresh destination with `bin/rails db:prepare`. Rehearse the optional `legacy:import` Rake task against a read-only SQLite snapshot or PostgreSQL copy on an isolated destination. Never put source credentials in shell history. Compare counts and ownership, check legacy password upgrades, and confirm journal and history rendering before cutover. Keep the original database unchanged for rollback.
+4. Run the container web process behind a TLS proxy without response buffering for `/api/chat/stream`, plus a separate `bundle exec good_job start` worker. Check `/up`, provider streaming, OAuth, and account boundaries before sending traffic. The old Python serverless target is not a Rails deployment.
+
+### Original Flask project notes
 
 KrishnAI is a **responsive, AI-powered student guidance web application** developed as an **MCA Minor Project**.  
 The application helps students deal with academic stress, confusion, and lack of motivation using a **Krishna-inspired AI chatbot** powered by **Groq AI**, with guidance explained in simple, modern language.

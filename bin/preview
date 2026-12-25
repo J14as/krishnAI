@@ -1,0 +1,10 @@
+#!/bin/bash
+set -eu
+mkdir -p tmp
+if [ ! -f tmp/pg/PG_VERSION ]; then
+  initdb -E UTF8 -D tmp/pg -A peer --auth-host=reject --no-instructions
+fi
+pg_ctl -D tmp/pg status || pg_ctl -D tmp/pg -o "-k $PWD/tmp -h ''" -l tmp/pg.log start
+if [ -n "${DATABASE_URL:-}" ] || [ "${RAILS_ENV:-development}" != development ]; then exit 1; fi
+bin/rails db:prepare
+exec bundle exec puma -b tcp://0.0.0.0:3000 -t 2:8

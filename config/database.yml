@@ -1,0 +1,14 @@
+development: &local
+  adapter: postgresql
+  encoding: unicode
+  template: template0
+  pool: 15
+  host: <%= Rails.root.join('tmp') %>
+  database: krishnai_development
+test:
+  <<: *local
+  database: krishnai_test
+production:
+  adapter: postgresql
+  pool: 20
+  url: <%= ENV.fetch('DATABASE_URL') if Rails.env.production? %>

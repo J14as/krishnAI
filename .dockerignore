@@ -1,0 +1,13 @@
+*
+!Gemfile*
+!package*.json
+!app/**
+!config/**
+!config.ru
+!bin/rails
+!db/**
+!lib/**
+!Rakefile
+!public/*.webp
+config/master.key
+config/credentials/*.key

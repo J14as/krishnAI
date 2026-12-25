@@ -1,0 +1,15 @@
+<main class="center"><section class="panel glass"><h2>My reflections</h2><p>These entries stay in your journal and are not sent to AI models.</p>
+<%= form_with url: '/reflection', class: 'stack' do |f| %>
+  <%= f.text_area :content, rows: 5, required: true, maxlength: 20000, placeholder: 'What have you learned today?', aria: {label: 'New reflection'} %>
+  <%= f.submit 'Save reflection', class: 'primary' %>
+<% end %>
+<% @entries.each do |entry| %>
+  <article><small><%= entry.created_at.to_date.to_fs(:long) %></small><p class="note"><%= entry.content %></p>
+    <details><summary>Edit reflection</summary>
+      <%= form_with url: "/reflection/edit/#{entry.id}", class: 'stack' do |f| %>
+        <%= f.text_area :content, value: entry.content, rows: 5, required: true, maxlength: 20000, aria: {label: 'Edit reflection'} %><%= f.submit 'Save changes', class: 'primary' %>
+      <% end %>
+      <%= button_to 'Delete reflection', "/reflection/delete/#{entry.id}", form: {data: {turbo_confirm: 'Delete this reflection?'}} %>
+    </details>
+  </article>
+<% end %></section></main>

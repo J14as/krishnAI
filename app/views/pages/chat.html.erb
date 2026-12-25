@@ -1,0 +1,44 @@
+<% chatting = @thread&.chats&.exists? %>
+<main class="sanctuary <%= 'active' if chatting %>" data-controller="chat" data-chat-signed-value="<%= !!current_user %>" data-action="turbo:before-visit@document->chat#stop">
+  <% if current_user %>
+    <div class="tools"><button class="pill" data-action="chat#history"><i data-lucide="history"></i> History</button><a href="/" class="pill"><i data-lucide="plus"></i> New chat</a></div>
+    <dialog class="glass" data-chat-target="history"><form method="dialog"><button class="icon" aria-label="Close"><i data-lucide="x"></i></button></form><h2>Conversations</h2>
+      <% if @threads.empty? %><p>Your conversations will appear here.</p><% end %>
+      <% @threads.each do |thread| %><div class="row"><%= link_to thread.title, chat_path(conv_id: thread.id) %><%= button_to "/delete-conversation/#{thread.id}", form: {data: {turbo_confirm: 'Delete this conversation?'}}, class: 'icon', aria: {label: 'Delete conversation'} do %><i data-lucide="trash-2"></i><% end %></div><% end %>
+    </dialog>
+  <% else %>
+    <dialog class="glass" data-chat-target="auth"><form method="dialog"><button class="icon" aria-label="Close"><i data-lucide="x"></i></button></form><%= render 'sessions/fields', signup: false %></dialog>
+  <% end %>
+  <section class="welcome">
+    <img class="portrait" src="/krishna.webp" alt="Krishna playing the flute within a golden mandala" fetchpriority="high">
+    <h1>Namaste, <em><%= current_user ? current_user.username.truncate(16) : 'Seeker' %></em></h1>
+    <p>What is on your mind today?</p>
+  </section>
+  <section class="thread" data-chat-target="thread" aria-label="Conversation">
+    <% @thread&.chats&.order(:id)&.each do |turn| %>
+      <p class="question glass"><%= turn.user_message %></p>
+      <article class="answer glass"><b>KrishnAI</b><div><%= sanitize Commonmarker.to_html(turn.ai_response.encode('UTF-8')), tags: %w[p strong em ul ol li br h2 h3 blockquote code pre], attributes: [] %></div>
+        <small><%= turn.model %></small><button data-action="chat#copy"><i data-lucide="copy"></i>Copy</button>
+      </article>
+    <% end %>
+  </section>
+  <div class="composer-shell">
+    <form class="composer glass" action="/chat" method="post" data-turbo="false" data-action="submit->chat#send">
+      <%= hidden_field_tag :authenticity_token, form_authenticity_token %><%= hidden_field_tag :conversation_id, @thread&.id %>
+      <textarea name="message" rows="2" maxlength="4000" required placeholder="Ask Krishna anything…" aria-label="Ask Krishna anything" data-chat-target="input" data-action="keydown->chat#enter input->chat#resize"><%= @draft %></textarea>
+      <div class="row">
+        <label class="model"><i data-lucide="sparkles"></i><select name="model" aria-label="AI model"><option value="Auto">Auto</option><% Guidance::MODELS.each_key do |name| %><option><%= name %></option><% end %></select><i data-lucide="chevron-down"></i></label>
+        <div class="actions"><button type="button" class="icon" aria-label="Voice input" hidden data-chat-target="mic" data-action="chat#listen"><i data-lucide="mic"></i></button>
+        <button class="send" aria-label="Send message" data-chat-target="send"><i data-lucide="arrow-up"></i></button>
+        <button class="send" type="button" hidden aria-label="Stop response" data-chat-target="stop" data-action="chat#stop"><i data-lucide="square"></i></button></div>
+      </div>
+    </form>
+    <div data-chat-target="status" role="status"></div>
+    <div class="suggestions">
+    <% [['leaf','Find inner peace','How can I find inner peace when I feel overwhelmed?'],['compass','Discover purpose','How do I discover my purpose without comparing myself to others?'],['heart','Relationships','How can I heal a relationship after making a mistake?'],['book-open','Gita wisdom','Share a verse from the Gita to help me focus on my work.']].each do |icon,label,prompt| %>
+      <button class="pill" data-action="chat#suggest" data-prompt="<%= prompt %>"><i data-lucide="<%= icon %>"></i><%= label %></button>
+    <% end %>
+    </div>
+  </div>
+</main>
+<% unless chatting %><footer><a href="/daily-shloka"><span lang="sa">कर्मण्येवाधिकारस्ते मा फलेषु कदाचन</span>Bhagavad Gita · 2.47</a></footer><% end %>

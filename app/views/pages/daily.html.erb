@@ -1,0 +1,6 @@
+<main class="center"><turbo-frame id="wisdom" class="glass panel">
+  <h2><%= params[:verse] ? 'Shloka library' : 'Daily Shloka' %></h2>
+  <blockquote lang="sa"><%= @verse['shloka'] %></blockquote><h3><%= @verse['meaning'] %></h3>
+  <p><%= @verse['explanation'] %></p><strong>In everyday life</strong><p><%= @verse['example'] %></p>
+  <div class="row"><%= link_to 'Discuss this verse', root_path(prompt: "Explain this verse in my daily life: #{@verse['shloka']}"), class: 'primary', data: {turbo_frame: '_top'} %><%= link_to 'Next verse →', daily_shloka_path(verse: @index + 1) %></div>
+</turbo-frame></main>

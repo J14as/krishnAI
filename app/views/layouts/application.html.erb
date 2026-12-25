@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en" class="<%= cookies[:theme] == 'light' ? 'light' : 'dark' %>">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#04171d"><meta name="turbo-cache-control" content="no-cache">
+  <title>KrishnAI · Wisdom of the Gita</title>
+  <meta name="description" content="Explore the Bhagavad Gita with a personal AI guide, daily Sanskrit readings and a private reflection journal.">
+  <%= csrf_meta_tags %>
+  <link rel="stylesheet" href="/application.css" data-turbo-track="reload">
+  <script defer src="/application.js" data-turbo-track="reload"></script>
+</head>
+<body data-controller="shell" data-action="keydown.esc@window->shell#close">
+<header>
+  <a href="/" class="brand"><i data-lucide="flower"></i><span>Krishn<b>AI</b></span></a>
+  <nav id="navigation">
+    <% [['/','messages-square','Chat'],['/daily-shloka','book-open','Daily Shloka'],['/reflection','notebook-pen','Reflections'],['/about','info','About']].each do |path,icon,label| %>
+      <a href="<%= path %>" <%= 'aria-current=page' if request.path == path || (path == '/' && action_name == 'chat') %>><i data-lucide="<%= icon %>"></i><%= label %></a>
+    <% end %>
+  </nav>
+  <div class="actions">
+    <%= button_to '/theme', class: 'icon', aria: { label: 'Switch theme' } do %><i data-lucide="<%= cookies[:theme] == 'light' ? 'moon' : 'sun' %>"></i><% end %>
+    <% if current_user %>
+      <details><summary class="pill"><i data-lucide="user-round"></i><%= current_user.username.truncate(12) %></summary><div class="menu glass">
+        <% if google_enabled? && !current_user.google_id %><a href="/auth/google" data-turbo="false">Connect Google</a><% end %>
+        <%= button_to 'Sign out','/logout' %></div></details>
+    <% else %><a class="pill" href="/login"><i data-lucide="user-round"></i>Sign in</a><% end %>
+    <button class="icon mobile" aria-label="Toggle navigation" aria-controls="navigation" data-action="shell#toggle"><i data-lucide="menu"></i></button>
+  </div>
+</header>
+<% if alert %><p role="alert" class="glass notice"><%= alert %></p><% end %>
+<%= yield %>
+</body></html>

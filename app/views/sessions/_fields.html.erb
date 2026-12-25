@@ -1,0 +1,11 @@
+<h2><%= signup ? 'Create account' : 'Welcome back' %></h2>
+<p><%= signup ? 'Keep your conversations and reflections together.' : 'Sign in to continue your journey.' %></p>
+<%= form_with url: signup ? '/signup' : '/login', class: 'stack' do |f| %>
+  <%= f.hidden_field :draft %>
+  <%= f.label :username %><%= f.text_field :username, required: true, maxlength: 100, autocomplete: 'username' %>
+  <% if signup %><%= f.label :email %><%= f.email_field :email, required: true, autocomplete: 'email' %><% end %>
+  <%= f.label :password, signup ? 'Password (10+ characters)' : 'Password' %><%= f.password_field :password, required: true, minlength: signup ? 10 : 1, autocomplete: signup ? 'new-password' : 'current-password' %>
+  <%= f.submit signup ? 'Create account' : 'Sign in', class: 'primary' %>
+  <% if google_enabled? %><a class="pill" href="/auth/google" data-turbo="false">Continue with Google</a><% end %>
+<% end %>
+<%= signup ? link_to('Already registered? Sign in', '/login') : link_to('Create an account', '/signup') %>
